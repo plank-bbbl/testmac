@@ -1,0 +1,37 @@
+name: "Mac Debug"
+
+on:
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: "Open interactive debug terminal (actor only)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mac-debug-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  debug:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show environment (no secrets)
+        run: |
+          echo "repo=$GITHUB_REPOSITORY ref=$GITHUB_REF sha=$GITHUB_SHA actor=$GITHUB_ACTOR"
+          sw_vers
+          uname -a
+          pwd && ls -la
+
+      - name: Interactive debug terminal
+        if: ${{ inputs.debug }}
+        uses: plank-bbbl/actions-debug@v1
+        with:
+          enabled: "true"
